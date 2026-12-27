@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NeuroMirror">
+<title>NeuroMirror</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%232f5bff'/%3E%3Cg%20transform='translate(16%209)%20scale(.7)'%20fill='%23fff'%3E%3Crect%20x='34'%20y='101'%20width='46'%20height='13'%20rx='3.5'/%3E%3Crect%20x='31'%20y='15'%20width='12'%20height='61'%20rx='6'/%3E%3Crect%20x='44.6'%20y='6'%20width='12.4'%20height='70'%20rx='6.2'/%3E%3Crect%20x='58.6'%20y='11'%20width='12.2'%20height='65'%20rx='6.1'/%3E%3Crect%20x='72.4'%20y='24'%20width='11'%20height='52'%20rx='5.5'/%3E%3Crect%20x='30'%20y='50'%20width='13.5'%20height='46'%20rx='6.75'%20transform='rotate(-38%2037%2092)'/%3E%3Crect%20x='30'%20y='56'%20width='54'%20height='42'%20rx='14'/%3E%3Crect%20x='50'%20y='70'%20width='14'%20height='14'%20rx='3'%20fill='%232f5bff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#0e1116;--mut:#535b68;--acc:#2f5bff}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0d12;--ink:#eef0f4;--mut:#a5adba;--acc:#6d8bff}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:400 18px/1.7 -apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;padding:28px}
+main{max-width:430px;text-align:center}
+svg{width:84px;height:auto}
+h1{font-size:26px;line-height:1.35;margin:18px 0 6px}
+p{margin:0;color:var(--mut)}
+.en{direction:ltr;font-size:16px;margin-top:10px}
+button{margin-top:20px;font:inherit;font-weight:600;min-height:52px;padding:0 26px;border:0;border-radius:16px;background:var(--acc);color:var(--bg);cursor:pointer}
+[hidden]{display:none!important}
+.load svg{animation:b 1.4s ease-in-out infinite}
+@keyframes b{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.load svg{animation:none}}
+</style>
+</head>
+<body>
+<main id="m" class="load">
+<svg viewBox="2 3 86 113" role="img" aria-label="NeuroMirror"><g fill="var(--acc)"><rect x="34" y="101" width="46" height="13" rx="3.5"/><rect x="31" y="15" width="12" height="61" rx="6"/><rect x="44.6" y="6" width="12.4" height="70" rx="6.2"/><rect x="58.6" y="11" width="12.2" height="65" rx="6.1"/><rect x="72.4" y="24" width="11" height="52" rx="5.5"/><rect x="30" y="50" width="13.5" height="46" rx="6.75" transform="rotate(-38 37 92)"/><rect x="30" y="56" width="54" height="42" rx="14"/></g><rect x="50" y="70" width="14" height="14" rx="3.2" fill="var(--bg)"/></svg>
+<div data-s="load"><h1>جاري فتح التطبيق</h1><p class="en">Opening the app</p></div>
+<div data-s="lock" hidden><h1>هذا التطبيق خاص</h1><p>افتحه بالرابط الكامل اللي وصلك.</p><p class="en">This app is private. Open it with the full link you received.</p></div>
+<div data-s="bad" hidden><h1>الرابط ناقص</h1><p>انسخ الرابط كامل وحاول مرة ثانية.</p><p class="en">This link is not complete. Copy the full link and try again.</p></div>
+<div data-s="net" hidden><h1>التطبيق ما فتح</h1><p>تأكد من الإنترنت وحاول مرة ثانية.</p><p class="en">The app could not load. Check your connection and try again.</p><button onclick="location.reload()">حاول مرة ثانية</button></div>
+<noscript><p>لازم يكون الـ JavaScript شغال.</p></noscript>
+</main>
+<script>
+(async () => {
+  const show = s => { document.getElementById('m').className = s; document.querySelectorAll('[data-s]').forEach(d => d.hidden = d.dataset.s !== s) };
+  const key = (new URLSearchParams(location.search).get('k') || '').trim().toLowerCase();
+  if (!key) return show('lock');
+  const gz = 'DecompressionStream' in window;
+  let box;
+  try {
+    const r = await fetch((gz ? 'app.bin' : 'app-raw.bin') + '?v=4666ecf9');
+    if (!r.ok) throw 0;
+    box = await r.arrayBuffer();
+  } catch (e) { return show('net') }
+  let html;
+  try {
+    const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: box.slice(0, 16), iterations: 200000, hash: 'SHA-256'}, raw, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    const out = await crypto.subtle.decrypt({name: 'AES-GCM', iv: box.slice(16, 28)}, k, box.slice(28));
+    html = gz ? await new Response(new Blob([out]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(out);
+  } catch (e) { return show('bad') }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  document.open(); document.write(html); document.close();
+})();
+</script>
+</body>
+</html>
