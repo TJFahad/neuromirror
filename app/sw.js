@@ -1,6 +1,6 @@
 // Keeps a locked copy on the phone, so the app opens without internet and shows the last saved results.
-const C = 'nm-app-38769fd5';
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'app.bin?v=38769fd5', 'app-raw.bin?v=38769fd5', 'icon-180.png'])).then(() => self.skipWaiting())));
+const C = 'nm-app-d87be649';
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'app.bin?v=d87be649', 'app-raw.bin?v=d87be649', 'icon-180.png'])).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('nm-app-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
