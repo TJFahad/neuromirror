@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>NeuroMirror</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%232f5bff'%3E%3Crect x='31' y='18' width='12' height='40' rx='6'/%3E%3Crect x='44.5' y='10' width='12' height='48' rx='6'/%3E%3Crect x='58' y='15' width='12' height='43' rx='6'/%3E%3Crect x='71.5' y='27' width='11' height='31' rx='5.5'/%3E%3Crect x='31' y='42' width='52.5' height='42' rx='13'/%3E%3Crect x='30' y='43' width='13' height='39' rx='6.5' transform='rotate%28-36 36.5 80%29'/%3E%3C/g%3E%3Crect x='33' y='82' width='48.5' height='13' rx='3' fill='%230e1116'/%3E%3Crect x='50' y='56' width='14' height='14' rx='3' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#0e1116;--mut:#5b6472;--acc:#2f5bff;--cuff:#0e1116}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0d12;--ink:#eef0f4;--mut:#a2a9b5;--acc:#6d8bff;--cuff:#eef0f4}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:400 18px/1.7 "Readex Pro",-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;padding:28px}
+main{max-width:430px;text-align:center}
+svg{width:76px;height:76px}
+h1{font-size:26px;line-height:1.35;margin:18px 0 6px}
+p{margin:0;color:var(--mut)}
+.en{direction:ltr;font-size:16px;margin-top:10px}
+button{margin-top:20px;font:inherit;font-weight:600;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);cursor:pointer}
+[hidden]{display:none!important}
+.load svg{animation:b 1.4s ease-in-out infinite}
+@keyframes b{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.load svg{animation:none}}
+</style>
+</head>
+<body>
+<main id="m" class="load">
+<svg viewBox="0 0 100 100" role="img" aria-label="NeuroMirror"><g fill="var(--acc)"><rect x="31" y="18" width="12" height="40" rx="6"/><rect x="44.5" y="10" width="12" height="48" rx="6"/><rect x="58" y="15" width="12" height="43" rx="6"/><rect x="71.5" y="27" width="11" height="31" rx="5.5"/><rect x="31" y="42" width="52.5" height="42" rx="13"/><rect x="30" y="43" width="13" height="39" rx="6.5" transform="rotate(-36 36.5 80)"/></g><rect x="33" y="82" width="48.500" height="13" rx="3" fill="var(--cuff)"/><rect x="50" y="56" width="14" height="14" rx="3" fill="var(--bg)"/></svg>
+<div data-s="load"><h1>جاري فتح الموقع</h1><p class="en">Opening the site</p></div>
+<div data-s="lock" hidden><h1>هذا الموقع خاص</h1><p>افتحه بالباركود اللي في الورقة، أو بالرابط الكامل.</p><p class="en">This site is private. Open it with the QR code in the paper, or with the full link.</p></div>
+<div data-s="bad" hidden><h1>الرابط ناقص</h1><p>امسح الباركود مرة ثانية، أو انسخ الرابط كامل.</p><p class="en">This link is not complete. Scan the QR code again, or copy the full link.</p></div>
+<div data-s="net" hidden><h1>الموقع ما فتح</h1><p>تأكد من الإنترنت وحاول مرة ثانية.</p><p class="en">The site could not load. Check your connection and try again.</p><button onclick="location.reload()">حاول مرة ثانية · Try again</button></div>
+<noscript><p>لازم يكون الـ JavaScript شغال. · JavaScript is needed.</p></noscript>
+</main>
+<script>
+(async () => {
+  const show = s => { document.getElementById('m').className = s; document.querySelectorAll('[data-s]').forEach(d => d.hidden = d.dataset.s !== s) };
+  const key = (new URLSearchParams(location.search).get('k') || '').trim().toLowerCase();
+  if (!key) return show('lock');
+  const gz = 'DecompressionStream' in window;
+  let box;
+  try {
+    const r = await fetch((gz ? 'website/site.bin' : 'website/site-raw.bin') + '?v=40f723c1');
+    if (!r.ok) throw 0;
+    box = await r.arrayBuffer();
+  } catch (e) { return show('net') }
+  let html;
+  try {
+    const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: box.slice(0, 16), iterations: 200000, hash: 'SHA-256'}, raw, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    const out = await crypto.subtle.decrypt({name: 'AES-GCM', iv: box.slice(16, 28)}, k, box.slice(28));
+    html = gz ? await new Response(new Blob([out]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(out);
+  } catch (e) { return show('bad') }
+  document.open(); document.write(html); document.close();
+})();
+</script>
+</body>
+</html>
