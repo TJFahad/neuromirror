@@ -14,9 +14,9 @@ Scan the QR code in the paper, or use the full link. The files here are locked (
 
 | Section | Folder | What is inside |
 |---|---|---|
-| 1. Website | `website/` | Interactive demos, results and sources |
+| 1. Website | `website/` | Interactive simulations, results and sources |
 | 2. Research paper | `paper/` | PDF, 8 pages |
-| 3. Code | `code/` | Glove code, test code with data, and wiring guide |
+| 3. Code | `code/` | Glove code, simulation code and wiring guide |
 | 4. App | `app/` | Follow-up app for the doctor and the family |
 
 `index.html` is the entry page.
