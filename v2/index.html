@@ -40,7 +40,7 @@ button{margin-top:20px;font:inherit;font-weight:600;min-height:48px;padding:0 24
   const gz = 'DecompressionStream' in window;
   let box;
   try {
-    const r = await fetch((gz ? 'website/site.bin' : 'website/site-raw.bin') + '?v=142f0c72');
+    const r = await fetch((gz ? 'website/site.bin' : 'website/site-raw.bin') + '?v=4d8f98a1');
     if (!r.ok) throw 0;
     box = await r.arrayBuffer();
   } catch (e) { return show('net') }
